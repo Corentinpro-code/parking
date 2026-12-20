@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16233f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma voiture">
+<title>Ma voiture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Mise en page : une colonne étroite, un seul gros bouton, la dernière position en dessous. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --fg: #16233f;
+  --muted: #5c6a85;
+  --line: #d6dce8;
+  --accent: #1d4ed8;
+  --accent-fg: #ffffff;
+  --danger: #b42318;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1626; --surface: #17233b; --fg: #e8edf7; --muted: #9aa8c4;
+    --line: #2a3a5c; --accent: #5b8cff; --accent-fg: #0b1220; --danger: #ff8a7a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1626; --surface: #17233b; --fg: #e8edf7; --muted: #9aa8c4;
+  --line: #2a3a5c; --accent: #5b8cff; --accent-fg: #0b1220; --danger: #ff8a7a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.5 var(--font-body);
+  min-height: 100vh;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 30rem; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; align-items: center; gap: 12px; }
+.sign {
+  width: 44px; height: 44px; border-radius: 6px; background: var(--accent); color: var(--accent-fg);
+  display: grid; place-items: center; font: 700 28px/1 var(--font-display);
+  box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 5px var(--accent-fg);
+}
+h1 { font: 700 1.5rem/1.1 var(--font-display); margin: 0; letter-spacing: -0.01em; }
+.sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+.park {
+  width: 100%; min-height: 96px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--accent); color: var(--accent-fg);
+  font: 700 1.5rem/1.1 var(--font-display);
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 20px;
+  -webkit-tap-highlight-color: transparent;
+}
+.park:active { transform: scale(0.985); }
+.park[disabled] { opacity: 0.7; cursor: progress; }
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.card h2 { font: 700 0.75rem/1 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.when { font: 700 1.75rem/1.15 var(--font-display); margin: 0; }
+.meta { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 48px; padding: 10px 12px; border-radius: 10px; text-decoration: none; cursor: pointer;
+  font: 600 0.95rem/1.2 var(--font-body);
+  border: 1px solid var(--line); background: transparent; color: var(--fg);
+}
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.danger { color: var(--danger); }
+label { font-size: 0.85rem; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type="text"] {
+  width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit;
+}
+.msg { margin: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 0.92rem; }
+.msg.error { border-color: var(--danger); color: var(--danger); }
+.empty { color: var(--muted); margin: 0; }
+ul.hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+ul.hist li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
+ul.hist li:first-child { border-top: 0; }
+ul.hist .what { min-width: 0; }
+ul.hist .what b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+ul.hist .what span { color: var(--muted); font-size: 0.85rem; }
+ul.hist a { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
+footer { color: var(--muted); font-size: 0.8rem; }
+@media (prefers-reduced-motion: reduce) { .park:active { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="sign" aria-hidden="true">P</div>
+    <div>
+      <h1>Ma voiture</h1>
+      <p class="sub">Un tap quand vous vous garez. Rien d'autre.</p>
+    </div>
+  </header>
+
+  <button id="park" class="park" type="button">Je suis garé ici</button>
+  <p id="status" class="msg" role="status" hidden></p>
+
+  <section id="current" class="card" aria-live="polite" hidden>
+    <h2>Dernière position</h2>
+    <p id="when" class="when"></p>
+    <p id="meta" class="meta"></p>
+    <div class="actions">
+      <a id="go" class="btn primary" target="_blank" rel="noopener">Y aller à pied</a>
+      <a id="map" class="btn" target="_blank" rel="noopener">Voir sur la carte</a>
+    </div>
+    <div>
+      <label for="note">Note (étage, numéro de place, rue…)</label>
+      <input id="note" type="text" maxlength="120" autocomplete="off" placeholder="Ex. niveau -2, place 148">
+    </div>
+    <button id="clear" class="btn danger" type="button">Effacer cette position</button>
+  </section>
+
+  <p id="empty" class="empty">Aucune position enregistrée. Touchez le bouton quand vous quittez la voiture.</p>
+
+  <section id="histBox" class="card" hidden>
+    <h2>Précédentes</h2>
+    <ul id="hist" class="hist"></ul>
+  </section>
+
+  <footer>Les positions restent uniquement dans ce navigateur, sur ce téléphone. Aucune notification, aucun compte.</footer>
+</main>
+
+<script>
+(function () {
+  var KEY = "ma-voiture.v1";
+  var MAX_HISTORY = 5;
+  var state = load();
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && typeof s === "object") return { current: s.current || null, history: Array.isArray(s.history) ? s.history : [] };
+    } catch (e) {}
+    return { current: null, history: [] };
+  }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var btn = $("park"), statusEl = $("status");
+
+  function say(text, isError) {
+    statusEl.hidden = !text;
+    statusEl.textContent = text || "";
+    statusEl.className = "msg" + (isError ? " error" : "");
+  }
+
+  function ago(t) {
+    var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+    if (s < 60) return "à l'instant";
+    var m = Math.round(s / 60);
+    if (m < 60) return "il y a " + m + " min";
+    var h = Math.floor(m / 60), rest = m % 60;
+    if (h < 24) return "il y a " + h + " h" + (rest ? " " + String(rest).padStart(2, "0") : "");
+    var d = Math.floor(h / 24);
+    return "il y a " + d + (d > 1 ? " jours" : " jour");
+  }
+  function clock(t) {
+    return new Date(t).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  }
+  function coords(p) { return p.lat.toFixed(5) + ", " + p.lng.toFixed(5); }
+  function goUrl(p) { return "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + p.lat + "," + p.lng; }
+  function mapUrl(p) { return "https://www.google.com/maps/search/?api=1&query=" + p.lat + "," + p.lng; }
+
+  function render() {
+    var c = state.current;
+    $("current").hidden = !c;
+    $("empty").hidden = !!c;
+    if (c) {
+      $("when").textContent = "Garé " + ago(c.t);
+      $("meta").textContent = clock(c.t) + " · précision ± " + Math.round(c.acc) + " m · " + coords(c);
+      $("go").href = goUrl(c);
+      $("map").href = mapUrl(c);
+      if (document.activeElement !== $("note")) $("note").value = c.note || "";
+    }
+    var list = $("hist");
+    list.textContent = "";
+    $("histBox").hidden = state.history.length === 0;
+    state.history.forEach(function (p) {
+      var li = document.createElement("li");
+      var what = document.createElement("div"); what.className = "what";
+      var b = document.createElement("b"); b.textContent = p.note || coords(p);
+      var sp = document.createElement("span"); sp.textContent = clock(p.t);
+      what.appendChild(b); what.appendChild(sp);
+      var a = document.createElement("a"); a.href = goUrl(p); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Y aller";
+      li.appendChild(what); li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+
+  function errorText(e) {
+    if (e && e.code === 1) return "La localisation est refusée pour cette page. Autorisez-la dans les réglages du navigateur, puis réessayez.";
+    if (e && e.code === 3) return "La position met trop de temps à arriver. Sortez à l'air libre et réessayez.";
+    return "Position introuvable. Vérifiez que la localisation du téléphone est activée.";
+  }
+
+  btn.addEventListener("click", function () {
+    if (!("geolocation" in navigator)) { say("Ce navigateur ne sait pas donner la position.", true); return; }
+    if (window.isSecureContext === false) { say("La page doit être ouverte en https pour accéder à la position.", true); return; }
+    btn.disabled = true;
+    btn.textContent = "Recherche de la position…";
+    say("");
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      if (state.current) {
+        state.history.unshift(state.current);
+        state.history = state.history.slice(0, MAX_HISTORY);
+      }
+      state.current = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 0, t: Date.now(), note: "" };
+      persist();
+      btn.disabled = false; btn.textContent = "Je suis garé ici";
+      say("Position enregistrée.");
+      render();
+    }, function (e) {
+      btn.disabled = false; btn.textContent = "Je suis garé ici";
+      say(errorText(e), true);
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+
+  $("note").addEventListener("input", function (e) {
+    if (!state.current) return;
+    state.current.note = e.target.value;
+    persist();
+  });
+  $("clear").addEventListener("click", function () {
+    state.current = null; persist(); say(""); render();
+  });
+
+  render();
+  setInterval(function () { if (state.current) $("when").textContent = "Garé " + ago(state.current.t); }, 30000);
+})();
+</script>
+</body>
+</html>
